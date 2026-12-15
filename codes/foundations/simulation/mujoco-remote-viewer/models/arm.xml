@@ -1,0 +1,55 @@
+<mujoco model="two_link_arm">
+    <!-- MJCF reads joint ranges in degrees by default; use radians throughout -->
+    <compiler angle="radian"/>
+    <option timestep="0.002" gravity="0 0 -9.81"/>
+
+    <default>
+        <joint damping="0.5" armature="0.01"/>
+        <geom contype="1" conaffinity="1" friction="1 0.005 0.0001"/>
+        <position kp="40" ctrlrange="-2.5 2.5"/>
+    </default>
+
+    <worldbody>
+        <light pos="0 0 3" dir="0 0 -1"/>
+        <geom name="ground" type="plane" size="2 2 0.1" rgba="0.8 0.8 0.8 1"/>
+
+        <!-- Fixed base; collisions are off so the upper arm can pass over it -->
+        <body name="base" pos="0 0 0">
+            <geom name="base_geom" type="cylinder" size="0.08 0.05" pos="0 0 0.05" rgba="0.3 0.3 0.3 1"
+                  contype="0" conaffinity="0"/>
+
+            <!-- Shoulder: yaw around z -->
+            <body name="link1" pos="0 0 0.1">
+                <joint name="shoulder_yaw" type="hinge" axis="0 0 1"/>
+                <geom name="shoulder_geom" type="sphere" size="0.05" rgba="0.9 0.5 0.1 1"/>
+
+                <!-- Upper arm: pitch around y -->
+                <body name="upper_arm" pos="0 0 0">
+                    <joint name="shoulder_pitch" type="hinge" axis="0 1 0" range="-1.5 1.5"/>
+                    <geom name="upper_arm_geom" type="capsule" fromto="0 0 0 0 0 0.35" size="0.03" rgba="0.2 0.5 0.9 1"/>
+
+                    <!-- Forearm: pitch around y -->
+                    <body name="forearm" pos="0 0 0.35">
+                        <joint name="elbow" type="hinge" axis="0 1 0" range="-2.5 2.5"/>
+                        <geom name="elbow_geom" type="sphere" size="0.04" rgba="0.9 0.5 0.1 1"/>
+                        <geom name="forearm_geom" type="capsule" fromto="0 0 0 0 0 0.3" size="0.025" rgba="0.2 0.5 0.9 1"/>
+                        <site name="end_effector" pos="0 0 0.3" size="0.02"/>
+                        <geom name="gripper_geom" type="box" pos="0 0 0.32" size="0.03 0.04 0.02" rgba="0.3 0.3 0.3 1"/>
+                    </body>
+                </body>
+            </body>
+        </body>
+
+        <!-- A loose box the arm can push around -->
+        <body name="cube" pos="0.45 0 0.04">
+            <freejoint/>
+            <geom name="cube_geom" type="box" size="0.04 0.04 0.04" mass="0.1" rgba="0.2 0.8 0.3 1"/>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <position name="shoulder_yaw" joint="shoulder_yaw" ctrlrange="-3.14 3.14"/>
+        <position name="shoulder_pitch" joint="shoulder_pitch" ctrlrange="-1.5 1.5"/>
+        <position name="elbow" joint="elbow"/>
+    </actuator>
+</mujoco>
